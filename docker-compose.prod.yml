@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    container_name: substrate-v2-backend
+    env_file: .env.production
+    environment:
+      - DATABASE_URL=postgresql://substrate:${POSTGRES_PASSWORD:-changeme}@postgres:5432/substrate_v2
+      - HOST=0.0.0.0
+      - PORT=8000
+      - TICK_INTERVAL=2.0
+      - SNAPSHOT_EVERY=10
+      - PULSE_EVERY=30
+    volumes:
+      - substrate_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "1.0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; r=httpx.get('http://localhost:8000/health'); r.raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: substrate-v2-postgres
+    environment:
+      POSTGRES_DB: substrate_v2
+      POSTGRES_USER: substrate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U substrate -d substrate_v2"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: substrate-v2-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  substrate_data:
+  postgres_data:
+  caddy_data:
+  caddy_config:

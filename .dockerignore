@@ -1,0 +1,10 @@
+.env
+.env.*
+.git
+data/
+patches/
+__pycache__/
+*.tar.gz
+*.pyc
+.pytest_cache/
+node_modules/

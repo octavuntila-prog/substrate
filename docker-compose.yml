@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    container_name: substrate-v2-dev
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql://substrate:substrate_v2@postgres:5432/substrate_v2
+      - HOST=0.0.0.0
+      - PORT=8000
+      - TICK_INTERVAL=2.0
+      - SNAPSHOT_EVERY=10
+      - PULSE_EVERY=30
+      - RELOAD=true
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - substrate_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: substrate-v2-pg
+    environment:
+      POSTGRES_DB: substrate_v2
+      POSTGRES_USER: substrate
+      POSTGRES_PASSWORD: substrate_v2
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U substrate -d substrate_v2"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  substrate_data:
+  pg_data:

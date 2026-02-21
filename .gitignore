@@ -1,0 +1,44 @@
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets — NEVER commit
+.env
+.env.*
+*.env
+
+# Ecosystem Data — PROTECTED (living systems, irreplaceable)
+data/
+snapshots/
+output/
+*.snapshot
+*.sqlite
+
+# Logs
+*.log
+logs/
+
+# Python
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+htmlcov/
+.coverage
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes (local)
+postgres_data/
+caddy_data/
+caddy_config/

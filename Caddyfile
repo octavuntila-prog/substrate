@@ -1,0 +1,16 @@
+{$DOMAIN:substrate-v2.untilaoctavian.com} {
+    reverse_proxy backend:8000
+
+    # M-19: Security headers
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+
+    # Request size limit
+    request_body {
+        max_size 1MB
+    }
+}
